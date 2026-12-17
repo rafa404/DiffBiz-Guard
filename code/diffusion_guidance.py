@@ -40,9 +40,73 @@ def estimate_clean_state(predict_x0: Callable[[Any, Any, Any], Any], state: Any,
     return predict_x0(state, time, epsilon).clamp(-8.0, 8.0)
 
 
-def normalize_guidance_gradient(gradient: Any, rms_floor: float = 1e-7, clip: float = 10.0) -> Any:
+def normalize_guidance_gradient(gradient: Any, rms_floor: float = 1e-7, clip: float | None = 10.0) -> Any:
     rms = gradient.square().mean(dim=1, keepdim=True).sqrt().clamp_min(float(rms_floor))
-    return (gradient / rms).clamp(-float(clip), float(clip))
+    normalized = gradient / rms
+    return normalized if clip is None else normalized.clamp(-float(clip), float(clip))
+
+
+def guidance_shift(
+    gradient: Any,
+    variance: Any,
+    guidance_strength: float = 0.10,
+    rms_normalize: bool = True,
+    rms_floor: float = 1e-7,
+    gradient_clip: float | None = 10.0,
+    variance_exponent: float = 0.5,
+) -> Any:
+    """Return the numerical mean shift used by the guided reverse step.
+
+    The defaults are the locked public method settings.  Exposing the pieces
+    separately makes one-factor ablations and conditional-KL diagnostics use
+    exactly the same update as the sampler.
+    """
+
+    update = gradient
+    if rms_normalize:
+        update = normalize_guidance_gradient(update, rms_floor=rms_floor, clip=gradient_clip)
+    elif gradient_clip is not None:
+        update = update.clamp(-float(gradient_clip), float(gradient_clip))
+    scale = variance.clamp_min(1e-12).pow(float(variance_exponent))
+    return -float(guidance_strength) * scale * update
+
+
+def conditional_gaussian_kl(mean_shift: Any, variance: Any, reduction: str = "mean") -> Any:
+    """Compute KL between equal-covariance Gaussian steps.
+
+    For a mean shift ``delta`` and diagonal variance ``v``, this is
+    ``0.5 * sum(delta**2 / v)`` per row.  The function reports the conditional
+    diagnostic used by the sampler; it is not a privacy or utility metric.
+    """
+
+    values = 0.5 * (mean_shift.square() / variance.clamp_min(1e-12)).sum(dim=1)
+    if reduction == "none":
+        return values
+    if reduction == "sum":
+        return values.sum()
+    if reduction == "mean":
+        return values.mean()
+    raise ValueError("reduction must be 'none', 'sum', or 'mean'")
+
+
+def harpoon_guided_reverse_state(
+    posterior_mean: Any,
+    posterior_variance: Any,
+    gradient: Any,
+    noise: Any,
+    clean_state: Any,
+    guidance_strength: float,
+    final_step: bool = False,
+) -> Any:
+    """Apply the independently tuned direct-gradient comparator update.
+
+    The comparator intentionally does not RMS-normalize, clip, or multiply the
+    gradient by reverse variance.  At the final step its stochastic proposal is
+    replaced by the clean estimate before the same direct shift is applied.
+    """
+
+    next_state = clean_state if final_step else posterior_mean + posterior_variance.clamp_min(1e-12).sqrt() * noise
+    return next_state - float(guidance_strength) * gradient
 
 
 def guided_numerical_reverse_mean(
@@ -58,7 +122,9 @@ def guided_numerical_reverse_mean(
     numerical_width: int,
     guidance_strength: float = 0.10,
     rms_floor: float = 1e-7,
-    gradient_clip: float = 10.0,
+    gradient_clip: float | None = 10.0,
+    rms_normalize: bool = True,
+    variance_exponent: float = 0.5,
 ) -> tuple[Any, Any, Any]:
     """Return the guided numerical mean, clipped clean estimate, and categorical logits."""
 
@@ -74,7 +140,14 @@ def guided_numerical_reverse_mean(
     clean = clean.detach()
     variance = posterior_variance.clamp_min(1e-12)
     mean = posterior_mean(clean, state.detach(), time)
-    normalized = normalize_guidance_gradient(gradient, rms_floor=rms_floor, clip=gradient_clip)
-    mean = mean - float(guidance_strength) * torch.sqrt(variance) * normalized
+    shift = guidance_shift(
+        gradient,
+        variance,
+        guidance_strength=guidance_strength,
+        rms_normalize=rms_normalize,
+        rms_floor=rms_floor,
+        gradient_clip=gradient_clip,
+        variance_exponent=variance_exponent,
+    )
+    mean = mean + shift
     return mean.detach(), clean, categorical_output
-

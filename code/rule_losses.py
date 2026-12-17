@@ -1,8 +1,9 @@
 """Differentiable numerical rule losses used by DiffBiz-Guard.
 
-Only numerical lower bounds, bounded ranges, and supported pairwise order
-relations enter this objective. Integer and categorical constraints remain
-outside the differentiable path and are handled by auditing/repair.
+Numerical lower bounds, bounded ranges, pairwise order, sum-lower, and
+approximate-equality relations can enter this objective. Integer and
+categorical constraints remain outside the differentiable path and are handled
+by auditing/repair.
 """
 
 from __future__ import annotations
@@ -47,6 +48,17 @@ def bounded_range_hinge(values: Any, lower: float, upper: float, scale: float = 
 
 def pairwise_order_hinge(left: Any, right: Any, scale: float = 1.0) -> Any:
     return positive_part(left - right) / max(float(scale), 1e-12)
+
+
+def sum_lower_hinge(values: Sequence[Any], bound: float, scale: float = 1.0) -> Any:
+    total = values[0]
+    for value in values[1:]:
+        total = total + value
+    return positive_part(float(bound) - total) / max(float(scale), 1e-12)
+
+
+def approximate_equality_hinge(left: Any, right: Any, tolerance: float = 0.0, scale: float = 1.0) -> Any:
+    return positive_part((left - right).abs() - float(tolerance)) / max(float(scale), 1e-12)
 
 
 def train_derived_scale(lower: float, upper: float, fallback: float = 1.0) -> float:
@@ -107,6 +119,22 @@ def weighted_registered_rule_loss(
             distance = pairwise_order_hinge(
                 data_space[:, column_index[left]], data_space[:, column_index[right]], scale
             )
+        elif rule.rule_type == "sum_lower":
+            scale = max(sum(train_scales.get(column, 1.0) for column in rule.columns), 1e-6)
+            distance = sum_lower_hinge(
+                [data_space[:, column_index[column]] for column in rule.columns],
+                rule.parameters["bound"],
+                scale,
+            )
+        elif rule.rule_type == "approx_equal":
+            left, right = rule.columns
+            scale = max(train_scales.get(left, 1.0) + train_scales.get(right, 1.0), 1e-6)
+            distance = approximate_equality_hinge(
+                data_space[:, column_index[left]],
+                data_space[:, column_index[right]],
+                rule.parameters.get("tolerance", 0.0),
+                scale,
+            )
         else:
             continue
         losses.append(float(weight) * _masked_mean_squared(distance, mask))
@@ -117,4 +145,3 @@ def weighted_registered_rule_loss(
 
 def batch_mean_rule_objective(*args: Any, **kwargs: Any) -> Any:
     return weighted_registered_rule_loss(*args, **kwargs)
-

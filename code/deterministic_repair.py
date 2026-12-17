@@ -4,8 +4,9 @@ from __future__ import annotations
 
 import calendar
 import json
+import time
 from dataclasses import dataclass
-from typing import Any, Iterable, Mapping, Sequence
+from typing import Any, Callable, Iterable, Mapping, Sequence
 
 
 @dataclass(frozen=True)
@@ -114,7 +115,18 @@ def apply_repair_once(frame: Any, rules: Iterable[RepairRule | Mapping[str, Any]
 
 def apply_repair_in_order(frame: Any, rules: Sequence[RepairRule | Mapping[str, Any]], rule_ids: Sequence[str]) -> tuple[Any, dict[str, Any], Any]:
     indexed = {_coerce_rule(rule).rule_id: _coerce_rule(rule) for rule in rules}
-    ordered = [indexed[rule_id] for rule_id in rule_ids if rule_id in indexed]
+    ordered = [
+        RepairRule(
+            rule_id=indexed[rule_id].rule_id,
+            rule_type=indexed[rule_id].rule_type,
+            columns=indexed[rule_id].columns,
+            parameters=indexed[rule_id].parameters,
+            hard=indexed[rule_id].hard,
+            execution_order=position,
+        )
+        for position, rule_id in enumerate(rule_ids)
+        if rule_id in indexed
+    ]
     return apply_repair_once(frame, ordered)
 
 
@@ -127,3 +139,72 @@ def repeat_until_stable(frame: Any, rules: Sequence[RepairRule | Mapping[str, An
         current = updated
     return current, max_passes, False
 
+
+def repair_order_stability(
+    frame: Any,
+    rules: Sequence[RepairRule | Mapping[str, Any]],
+    evaluate: Callable[[Any], Mapping[str, Any]] | None = None,
+    max_passes: int = 20,
+) -> tuple[Any, Any]:
+    """Measure order, repeated-pass, and rule-interaction sensitivity.
+
+    ``evaluate`` may return boolean violation masks keyed by rule id.  When it
+    is supplied, the interaction ledger records newly introduced and resolved
+    violations; without it, the repair and convergence measurements remain
+    available without pretending that a rule evaluator exists.
+    """
+
+    import numpy as np
+    import pandas as pd
+
+    coerced = [_coerce_rule(rule) for rule in rules]
+    ordered = [rule.rule_id for rule in sorted(coerced, key=lambda item: item.execution_order)]
+    strategies = {
+        "registered": ordered,
+        "reverse": list(reversed(ordered)),
+        "bounds_first": [rule.rule_id for rule in sorted(coerced, key=lambda item: item.rule_type not in {"lower", "range"})],
+        "relations_first": [rule.rule_id for rule in sorted(coerced, key=lambda item: len(item.columns) < 2)],
+    }
+    rows: list[dict[str, Any]] = []
+    interactions: list[dict[str, Any]] = []
+    baseline = None
+    for name, rule_ids in strategies.items():
+        started = time.perf_counter()
+        repaired, summary, _ = apply_repair_in_order(frame, coerced, rule_ids)
+        elapsed = time.perf_counter() - started
+        row = {"strategy": name, "seconds": elapsed, **summary, "actual_order": "|".join(rule_ids)}
+        if baseline is None:
+            baseline = repaired
+        else:
+            changed = baseline.astype("string").fillna("__MISSING__") != repaired.astype("string").fillna("__MISSING__")
+            row["different_from_registered_rows"] = int(changed.any(axis=1).sum())
+            row["different_from_registered_cells"] = int(changed.to_numpy().sum())
+        rows.append(row)
+        if evaluate is not None:
+            before_masks = {key: np.asarray(value, dtype=bool) for key, value in evaluate(frame).items()}
+            after_masks = {key: np.asarray(value, dtype=bool) for key, value in evaluate(repaired).items()}
+            for rule_id in sorted(set(before_masks) & set(after_masks)):
+                interactions.append({
+                    "strategy": name,
+                    "rule_id": rule_id,
+                    "new_violations": int((~before_masks[rule_id] & after_masks[rule_id]).sum()),
+                    "resolved_violations": int((before_masks[rule_id] & ~after_masks[rule_id]).sum()),
+                })
+
+    started = time.perf_counter()
+    current = frame.copy()
+    stable = False
+    passes = 0
+    for passes in range(1, int(max_passes) + 1):
+        updated, summary, _ = apply_repair_once(current, coerced)
+        if summary["modified_cells"] == 0:
+            stable = True
+            break
+        current = updated
+    row = {"strategy": "iterate_until_stable", "seconds": time.perf_counter() - started, "passes": passes, "stable": stable}
+    if baseline is not None:
+        changed = baseline.astype("string").fillna("__MISSING__") != current.astype("string").fillna("__MISSING__")
+        row["different_from_registered_rows"] = int(changed.any(axis=1).sum())
+        row["different_from_registered_cells"] = int(changed.to_numpy().sum())
+    rows.append(row)
+    return pd.DataFrame(rows), pd.DataFrame(interactions)

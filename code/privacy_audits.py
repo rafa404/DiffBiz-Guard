@@ -1,4 +1,4 @@
-"""Independent empirical privacy audits used in the revision protocol.
+"""Independent empirical privacy audits used in the evaluation protocol.
 
 The membership audit is a classifier-based density-ratio membership audit
 motivated by DOMIAS; it is not claimed to be the exact DOMIAS algorithm.
@@ -80,4 +80,3 @@ def attribute_inference_auc(train: Any, test: Any, released: Any, target: str, f
     member_auc = float(roc_auc_score(members[target].map(mapping), attacker.predict_proba(_normalize(members, feature_columns, categorical_columns))[:, 1]))
     nonmember_auc = float(roc_auc_score(nonmembers[target].map(mapping), attacker.predict_proba(_normalize(nonmembers, feature_columns, categorical_columns))[:, 1]))
     return member_auc, nonmember_auc, member_auc - nonmember_auc
-

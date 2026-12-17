@@ -2,7 +2,7 @@
   "schema_version": 1,
   "algorithm": "SHA-256",
   "scope": "All public files; the two manifest files are listed but exempt from self-referential size and hash fields.",
-  "file_count": 105,
+  "file_count": 107,
   "files": [
     {
       "path": ".gitignore",
@@ -10,6 +10,30 @@
       "sha256": "ac775bc3ed8d1ccb8bd986ba7ec8cd0823647e4af86e3136b71e91b112e018e1",
       "category": "repository metadata",
       "source_provenance": "repository privacy and hygiene policy",
+      "transformed": true
+    },
+    {
+      "path": "CITATION.cff",
+      "bytes": 844,
+      "sha256": "1e77009a4d54150e98efdadea984c17ae333fb8f6c6948c6c4bc8bce16e98c3f",
+      "category": "repository metadata",
+      "source_provenance": "manuscript title and author metadata",
+      "transformed": true
+    },
+    {
+      "path": "LICENSE",
+      "bytes": 1072,
+      "sha256": "82718781022d3780157eff82d9ba309f3dea0fa2b17ad4574bb3e104e81fe89a",
+      "category": "repository metadata",
+      "source_provenance": "release assembly",
+      "transformed": true
+    },
+    {
+      "path": "README.md",
+      "bytes": 15569,
+      "sha256": "f994e280dc7682d3a9e4d9c0661f944373b697521d63a9a3b33f6703ea3e4d7f",
+      "category": "repository metadata",
+      "source_provenance": "public scientific repository specification",
       "transformed": true
     },
     {
@@ -22,59 +46,59 @@
       "self_reference_exempt": true
     },
     {
-      "path": "CITATION.cff",
-      "bytes": 844,
-      "sha256": "1e77009a4d54150e98efdadea984c17ae333fb8f6c6948c6c4bc8bce16e98c3f",
-      "category": "repository metadata",
-      "source_provenance": "manuscript title and author metadata",
-      "transformed": true
-    },
-    {
       "path": "code/__init__.py",
-      "bytes": 78,
-      "sha256": "be0d2da08145134b2296be5914d9a3aa503c1ecb1e5424defdf29371e29ef224",
+      "bytes": 154,
+      "sha256": "a709e842553b7e98f6b4084164f7dc6d08a13b017bdad5167cca82a667b5950a",
       "category": "core implementation",
-      "source_provenance": "clean extraction of the final method implementation",
+      "source_provenance": "public reusable implementation and evaluation diagnostics",
       "transformed": true
     },
     {
       "path": "code/constraint_baselines.py",
-      "bytes": 2426,
-      "sha256": "1b916b1ae1a8437ec5da536eddf935dee378ecf3813ab8e8f0fe2815867e9b0f",
+      "bytes": 8410,
+      "sha256": "ed5ac72c3e598bf5b5f44c49a2da2041ac066db43cf5ed70cafd7e023e5bd002",
       "category": "core implementation",
-      "source_provenance": "clean extraction of the final method implementation",
+      "source_provenance": "public reusable implementation and evaluation diagnostics",
       "transformed": true
     },
     {
       "path": "code/deterministic_repair.py",
-      "bytes": 6221,
-      "sha256": "40d867ec7e1a878cad6c9cae5ec9074d7de2efd781e2bffbd01afb9c0cf0d940",
+      "bytes": 9977,
+      "sha256": "bbc78aaf0e8aa6995f2eb11d2c9753ad96d53f8d98f251d83409b948d10c15a8",
       "category": "core implementation",
-      "source_provenance": "clean extraction of the final method implementation",
+      "source_provenance": "public reusable implementation and evaluation diagnostics",
       "transformed": true
     },
     {
       "path": "code/diffusion_guidance.py",
-      "bytes": 3214,
-      "sha256": "16ec2eae03e168be02e4f9cd7d61cf6c9b7fae22b38a87559e7869f157b23e29",
+      "bytes": 5765,
+      "sha256": "9b7d848f0963286012b1f3e124077ccb199bd9e9a944c1b26366fce3a3598f9e",
       "category": "core implementation",
-      "source_provenance": "clean extraction of the final method implementation",
+      "source_provenance": "public reusable implementation and evaluation diagnostics",
       "transformed": true
     },
     {
       "path": "code/evaluation_metrics.py",
-      "bytes": 5221,
-      "sha256": "f580cc66cdc810e5e1c0398a0b2e3301f74a2373b17a1520752533e4cdca5340",
+      "bytes": 18600,
+      "sha256": "cad1887457000f4b7a57c483a36e3f28c377bb1b8c3db72605b7838a09e44554",
       "category": "core implementation",
-      "source_provenance": "clean extraction of the final method implementation",
+      "source_provenance": "public reusable implementation and evaluation diagnostics",
       "transformed": true
     },
     {
-      "path": "code/privacy_audits.py",
-      "bytes": 4448,
-      "sha256": "2c7649f35421398f095c162fa298ebdb2c1a8f36b1ab197c2940ffe615b1a10d",
+      "path": "code/experiment_protocol.py",
       "category": "core implementation",
-      "source_provenance": "clean extraction of the final method implementation",
+      "source_provenance": "public reusable implementation and evaluation diagnostics",
+      "transformed": true,
+      "bytes": 8844,
+      "sha256": "ee1c4a8a0204a947d9a55334b874d37f1009eb1d62380d85934ebbdb81ff30b9"
+    },
+    {
+      "path": "code/privacy_audits.py",
+      "bytes": 4449,
+      "sha256": "5276a78fa501dee401104b58b0fb3e05dfff122233738e06f99294a1406f09e4",
+      "category": "core implementation",
+      "source_provenance": "public reusable implementation and evaluation diagnostics",
       "transformed": true
     },
     {
@@ -82,7 +106,7 @@
       "bytes": 2401,
       "sha256": "d396354cfb131b2c16f087528dbbbaa61affd4139da6536dfc2fad7a334187bc",
       "category": "core implementation",
-      "source_provenance": "clean extraction of the final method implementation",
+      "source_provenance": "public reusable implementation and evaluation diagnostics",
       "transformed": true
     },
     {
@@ -90,15 +114,15 @@
       "bytes": 3242,
       "sha256": "ec4d92d0ad3754880fa4a6c3f2ce22d847e9e74958db10bc31e3976ea8f9a367",
       "category": "core implementation",
-      "source_provenance": "clean extraction of the final method implementation",
+      "source_provenance": "public reusable implementation and evaluation diagnostics",
       "transformed": true
     },
     {
       "path": "code/rule_losses.py",
-      "bytes": 3965,
-      "sha256": "02c30e6b0c349dadce4e19d9f13bcac24c68a707da5c01f896db70292ab3845f",
+      "bytes": 5189,
+      "sha256": "3051c9e9fd71b139ada44e52e351b15cad234be0cfbbeb1ef92a40b509412f4c",
       "category": "core implementation",
-      "source_provenance": "clean extraction of the final method implementation",
+      "source_provenance": "public reusable implementation and evaluation diagnostics",
       "transformed": true
     },
     {
@@ -135,8 +159,8 @@
     },
     {
       "path": "docs/ARTIFACT_MANIFEST.md",
-      "bytes": null,
-      "sha256": null,
+      "bytes": 20945,
+      "sha256": "15f231d33c5a57e439d67a3e24862c13fc22b63d5ace259f58dd662b327a902c",
       "category": "artifact manifest",
       "source_provenance": "rendered from the machine-readable manifest",
       "transformed": true,
@@ -152,24 +176,24 @@
     },
     {
       "path": "docs/METHOD.md",
-      "bytes": 4184,
-      "sha256": "3c7a67dc53ce12278e073b09f3a3f07422e8782eee64ba9f278ef60935779a79",
+      "bytes": 6958,
+      "sha256": "5ec5af2264ca82cb1c7bdc20b0e29575f2e050abc618bf6ba38be51880caa01a",
       "category": "documentation",
       "source_provenance": "public release documentation",
       "transformed": true
     },
     {
       "path": "docs/RELEASE_VALIDATION.md",
-      "bytes": 3741,
-      "sha256": "50d1fa509d0b149e63637b2b4e317fd8a879cd51e40d055e9a5e6657598e3235",
+      "bytes": 4113,
+      "sha256": "52c809eb4b8872865b9f1751917193affcd71bb6453cb86fff2afe6f1597c889",
       "category": "documentation",
       "source_provenance": "public release documentation",
       "transformed": true
     },
     {
       "path": "docs/REPRODUCIBILITY.md",
-      "bytes": 2391,
-      "sha256": "ee65cf39997643878cdae85ee81322fdca99ef6f1926c83c390f0db6d73e8f17",
+      "bytes": 3382,
+      "sha256": "1f772c2dc67d397014b67eee5b582bc523aad8b7a7d737ab1aba8936afd7f680",
       "category": "documentation",
       "source_provenance": "public release documentation",
       "transformed": true
@@ -189,6 +213,14 @@
       "category": "usage example",
       "source_provenance": "public API demonstration created for this release",
       "transformed": true
+    },
+    {
+      "path": "examples/diagnostics_example.py",
+      "category": "usage example",
+      "source_provenance": "public API demonstration",
+      "transformed": true,
+      "bytes": 1416,
+      "sha256": "c8c6bd604e4683475c316df800ec7df9203b7b76c915cf1186d64542fb834dbb"
     },
     {
       "path": "examples/evaluate_release_example.py",
@@ -255,22 +287,6 @@
       "transformed": true
     },
     {
-      "path": "LICENSE",
-      "bytes": 1072,
-      "sha256": "82718781022d3780157eff82d9ba309f3dea0fa2b17ad4574bb3e104e81fe89a",
-      "category": "repository metadata",
-      "source_provenance": "release assembly",
-      "transformed": true
-    },
-    {
-      "path": "README.md",
-      "bytes": 14087,
-      "sha256": "4c29924c5d18a09782a6be7c53220cd0d03f228be83ab9d39f01a8648d937d6c",
-      "category": "repository metadata",
-      "source_provenance": "public scientific repository specification",
-      "transformed": true
-    },
-    {
       "path": "registries/airline.csv",
       "bytes": 18525,
       "sha256": "3a83e2cc48a70492dafa89dacefbd8d0141debbee5e1933fd93b8930aad4c14b",
@@ -328,8 +344,8 @@
     },
     {
       "path": "requirements.txt",
-      "bytes": 63,
-      "sha256": "6740055e7a3b9f5c1e532fc2db2f472a1cc916d75ab3b0c6fead324424ec7a03",
+      "bytes": 94,
+      "sha256": "22ff1ccf7aef947e2c7b5c8b45816ae80c7a8d672fd2b66168d9654a03f97590",
       "category": "repository metadata",
       "source_provenance": "public imports and verified core environment",
       "transformed": true

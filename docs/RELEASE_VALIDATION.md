@@ -1,8 +1,8 @@
 # Release validation
 
-- Date/time: `2026-10-20T16:49:31+06:00`
+- Date/time: `2026-12-17T00:00:00+06:00`
 - Verification Status: **ANALYZED**
-- Public files: 105
+- Public files: 107
 - Overall validation: **PASS**
 
 `ANALYZED` means the public artifacts and deterministic table reconstruction were checked without rerunning costly stochastic training, generation, or attack computations.
@@ -14,10 +14,10 @@ DiffBiz-Guard/
   .gitignore
   artifact_manifest.json
   CITATION.cff
-  code/ (9 files)
+  code/ (10 files)
   configs/ (4 files)
   docs/ (6 files)
-  examples/ (3 files)
+  examples/ (4 files)
   images/ (6 files)
   LICENSE
   README.md
@@ -37,6 +37,7 @@ DiffBiz-Guard/
 |---|---|---|
 | Python syntax | PASS | All public Python files parsed. |
 | Public imports | PASS | Reusable modules and table tools imported with dependency-lazy boundaries. |
+| Protocol smoke checks | PASS | 23 fixed variants, joint projection, explicit repair order, stability diagnostics, and partition overlap passed on toy fixtures. |
 | JSON and CSV | PASS | All JSON parsed; every CSV has at least one data row. |
 | Repository structure | PASS | Code, settings, registries, splits, examples, results, images, and documentation are present. |
 | README links and images | PASS | Relative links resolve and every referenced local image exists. |
@@ -51,7 +52,7 @@ DiffBiz-Guard/
 | Public terminology | PASS | Public paths, Markdown headings, and Python source avoid development-history labels. |
 | Raw/private artifacts | PASS | No raw dataset, checkpoint, archive, notebook, or figure-generation script. |
 | Zero-byte files | PASS | No empty public artifact. |
-| Checksum manifest | PASS | Generated after this record and verified for every covered file; the two manifest files are self-reference exempt. |
+| Checksum manifest | PASS | Regenerated after the public API integration and verified for every covered file; the two manifest files are self-reference exempt. |
 
 ## Registry detail
 
@@ -65,7 +66,8 @@ DiffBiz-Guard/
 
 ## Boundaries
 
-- Dependency-heavy examples were syntax-checked; PyTorch, SciPy, scikit-learn, and CatBoost were not installed in the lightweight validation runtime.
+- Dependency-heavy examples were syntax-checked; the lightweight validation runtime lacks PyTorch, SciPy, scikit-learn, and CatBoost, so stochastic sampler, utility, and fidelity smoke tests were not executable here.
+- The compact table builder and dependency-independent protocol/repair/projection smoke checks were executed successfully.
 - Breadth source and split hashes were unavailable in the preserved lineage and remain explicit null values.
 - The privacy and repair-sensitivity outputs were checked against their final manifests and deterministic aggregates; the underlying experiments were not rerun.
 - No animated GIF was added because the existing scientific pipeline plus the compact original SVG banner communicate the workflow without redundant motion or repository weight.

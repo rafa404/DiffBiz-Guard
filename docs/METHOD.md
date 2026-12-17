@@ -8,7 +8,9 @@ Let \(\rho(u)=\max(u,0)\). The public loss implementation supports:
 
 - lower bounds, \(x_j \ge b\), with distance \(\rho(b-x_j)\);
 - bounded ranges, \(l \le x_j \le h\), with distance \(\rho(l-x_j)+\rho(x_j-h)\);
-- pairwise numerical order, \(x_a \le x_b\), with distance \(\rho(x_a-x_b)\).
+- pairwise numerical order, \(x_a \le x_b\), with distance \(\rho(x_a-x_b)\);
+- sum-lower constraints, \(\sum_j x_j \ge b\), with distance \(\rho(b-\sum_j x_j)\);
+- approximate equality, \(|x_a-x_b| \le \tau\), with distance \(\rho(|x_a-x_b|-\tau)\).
 
 Distances are divided by train-derived scales and squared before aggregation. Domain rules use weight `1.00`; train-derived plausibility rules use `0.20`. Integer-schema and categorical constraints remain outside the differentiable objective.
 
@@ -53,6 +55,42 @@ The compact baseline module exposes:
 
 These are matched study implementations. The direct clean-state comparator is not presented as a full HARPOON reproduction, and the projection helper is not presented as a full reproduction of a published projected-diffusion system.
 
+## Supplementary comparison protocol
+
+The public protocol keeps the following analyses separate from the principal
+guided pipeline:
+
+- The fixed guidance settings are `lambda=0.10`, clean-state clip `8.0`, RMS
+  normalization with floor `1e-7`, gradient clip `10.0`, variance exponent
+  `0.5`, plausibility weight `0.20`, domain weight `1.00`, and activation
+  tolerance/quantile `0.001`. The one-factor alternatives are exposed by
+  `guidance_ablation_settings()` in `../code/experiment_protocol.py`.
+- Conditional reverse-step cost is reported as
+  `0.5 * sum(delta**2 / variance)`, where `delta` is the guidance mean shift.
+  `conditional_gaussian_kl()` computes this quantity without changing the
+  sampler.
+- The independently tuned direct-gradient comparator evaluates strengths
+  `0.00, 0.05, 0.10, 0.15, 0.20, 0.40`. Its score is `0.4 * raw_any + 0.3 *
+  raw_hard + 0.3 * (1 - calibrated_AUPRC)`; failed or incomplete contexts are
+  ineligible and remain visible in the denominator.
+- `joint_linear_rule_projection()` uses Dykstra corrections for supported
+  lower, range, order, sum-lower, and approximate-equality half-spaces. The
+  external Constraint Layer is represented only by the injected
+  `apply_constraint_layer()` boundary; its upstream source is not bundled.
+- `repair_order_stability()` compares registered, reverse, bounds-first,
+  relations-first, and repeated-until-stable execution. If a rule evaluator is
+  supplied, its interaction ledger records newly introduced and resolved
+  violations.
+- `classifier_utility()` fits balanced logistic and 120-tree random-forest
+  classifiers on synthetic rows, calibrates on a separate real calibration
+  table, and evaluates on held-out real rows. `class_conditional_fidelity()`
+  matches both target classes, caps each class at 800 rows, and reports C2ST,
+  KS/TVD, missingness, rank-correlation, and third-moment diagnostics.
+- `computational_comparison()` preserves sampling, projection, repair, and
+  filtering time as separate measured components. `partition_overlap()` uses
+  supplied membership keys and does not treat overlapping split partitions as
+  independent samples.
+
 ## Public API map
 
 | Function | Module | Role |
@@ -66,4 +104,7 @@ These are matched study implementations. The direct clean-state comparator is no
 | `density_ratio_membership_auc` | `privacy_audits.py` | Classifier-based density-ratio membership audit motivated by DOMIAS. |
 | `attribute_inference_auc` | `privacy_audits.py` | Binary-target attribute-inference audit. |
 | `hard_rule_rejection_sampling` | `constraint_baselines.py` | Matched hard-valid rejection baseline. |
-| `matched_linear_rule_projection` | `constraint_baselines.py` | Matched linear-rule projection baseline. |
+| `matched_linear_rule_projection` / `joint_linear_rule_projection` | `constraint_baselines.py` | One-pass and joint matched projection baselines. |
+| `guidance_ablation_settings` / `select_harpoon_strength` | `experiment_protocol.py` | Fixed ablations and complete-context comparator selection. |
+| `registry_diagnostics` / `partition_overlap` | `experiment_protocol.py` | Rule-family registry and split-overlap diagnostics. |
+| `classifier_utility` / `class_conditional_fidelity` | `evaluation_metrics.py` | Utility and class-matched fidelity diagnostics. |

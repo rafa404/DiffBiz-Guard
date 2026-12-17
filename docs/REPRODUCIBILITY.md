@@ -7,6 +7,14 @@ This compact release supports two levels of reproducibility:
 1. **Deterministic table reconstruction** from the included compact result evidence.
 2. **Method inspection and reuse** through clean Python modules for guidance, rule losses, repair, filtering, release construction, metrics, privacy attacks, and matched baselines.
 
+The supplementary comparison protocol is also reproducible at the API level:
+the fixed ablation grid, direct-gradient strength selection, conditional
+Gaussian-step KL, rule sensitivity, joint projection, repair-order diagnostics,
+classifier utility, class-matched fidelity, timing decomposition, and
+membership-key overlap are implemented in the public modules. A caller must
+provide its own frozen model, prepared tables, and rule evaluator to rerun the
+stochastic comparisons.
+
 It does not claim end-to-end training reproducibility from raw data. Historical cloud orchestration, model checkpoints, generated samples, and provider data are intentionally excluded.
 
 ## Environment
@@ -19,6 +27,11 @@ The reported experiments used:
 - two Tesla T4 GPUs
 
 CUDA-specific wheels are not forced by `requirements.txt`. Exact package versions other than PyTorch were not recoverable from the final environment evidence, so unverified pins were not invented.
+
+The public diagnostics use the same scientific Python stack already required by
+the release: NumPy, pandas, SciPy, scikit-learn, PyTorch, CatBoost, and PyArrow.
+No private runtime package, notebook, upstream Constraint Layer source tree, or
+dataset archive is a dependency of the reusable API.
 
 ## Reconstruct all public tables
 
@@ -39,6 +52,10 @@ Download data directly from the sources in [`DATASETS.md`](DATASETS.md) and keep
 The public artifacts, internal checksums, table reconstruction, registry totals, split privacy, path/secret scans, and repository links are validated. The costly original training, generation, and attack computations were not rerun during repository assembly; their supplied final outputs were checked for completeness, internal consistency, and recorded hashes.
 
 The release validation record uses `Verification Status: ANALYZED` for this reason. See [`RELEASE_VALIDATION.md`](RELEASE_VALIDATION.md).
+
+The optional Constraint Layer comparison is an injected operator boundary. It
+must be supplied and pinned by the caller; the public repository does not
+vendor or relabel a substitute as the external implementation.
 
 ## Interpretation boundary
 

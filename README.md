@@ -12,7 +12,7 @@ DiffBiz-Guard guides the numerical reverse trajectory of a frozen mixed-type tab
   <img alt="Python 3.12" src="https://img.shields.io/badge/Python-3.12-143B5D?style=flat-square&logo=python&logoColor=white">
   <img alt="PyTorch 2.10" src="https://img.shields.io/badge/PyTorch-2.10-B5472E?style=flat-square&logo=pytorch&logoColor=white">
   <img alt="Research code" src="https://img.shields.io/badge/Research_code-Reproducibility-0F766E?style=flat-square">
-  <img alt="Manuscript under revision" src="https://img.shields.io/badge/Manuscript-Under_revision-725A2B?style=flat-square">
+  <img alt="Public research code" src="https://img.shields.io/badge/Public_research_code-0F766E?style=flat-square">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-0F766E?style=flat-square"></a>
 </p>
 
@@ -42,6 +42,8 @@ The resulting rows move through four auditable checkpoints:
 
 Each stage is reported separately so that guidance effects are not conflated with repair or filtering.
 
+The evaluation utilities also keep the supplementary comparisons separate: one-factor guidance ablations, an independently tuned direct-gradient comparator, conditional Gaussian-step KL, rule-family and threshold sensitivity, joint projection and an optional external Constraint Layer, repair-order stability, classifier utility, class-matched fidelity, measured computational cost, and partition overlap. These diagnostics operate on caller-supplied frozen-model outputs and do not require private project archives.
+
 ## Method
 
 <p align="center">
@@ -50,7 +52,7 @@ Each stage is reported separately so that guidance effects are not conflated wit
   </a>
 </p>
 
-For the supported lower-bound, bounded-range, and pairwise-order rules, the reverse-step objective uses squared hinge distances normalized by train-derived scales. The gradient is row-wise RMS-normalized, clipped, scaled by reverse variance, and applied only to the numerical trajectory. Domain rules use weight `1.00`; train-derived plausibility rules use `0.20`; the locked guidance strength is `0.10`.
+For the supported lower-bound, bounded-range, pairwise-order, sum-lower, and approximate-equality rules, the reverse-step objective uses squared hinge distances normalized by train-derived scales. The gradient is row-wise RMS-normalized, clipped, scaled by reverse variance, and applied only to the numerical trajectory. Domain rules use weight `1.00`; train-derived plausibility rules use `0.20`; the locked guidance strength is `0.10`.
 
 Integer-schema and non-differentiable constraints do not enter the guidance gradient. They remain visible in the registry and are handled by audit or deterministic repair. See [Method details](docs/METHOD.md) for equations, API boundaries, and the release protocol.
 
@@ -86,7 +88,8 @@ The guidance step is exposed as `guided_numerical_reverse_mean(...)`, and the em
 | [`release_construction.py`](code/release_construction.py) | Label policies, proposal sizing, refill, and accepted-row selection. |
 | [`evaluation_metrics.py`](code/evaluation_metrics.py) | Validity, repair, fidelity, calibration, and release metrics. |
 | [`privacy_audits.py`](code/privacy_audits.py) | Empirical membership- and attribute-inference audits. |
-| [`constraint_baselines.py`](code/constraint_baselines.py) | Direct clean-state guidance, rejection sampling, and matched linear projection. |
+| [`constraint_baselines.py`](code/constraint_baselines.py) | Direct clean-state guidance, rejection sampling, joint projection, and external Constraint Layer adapters. |
+| [`experiment_protocol.py`](code/experiment_protocol.py) | Fixed ablations, registry diagnostics, comparator selection, and partition overlap. |
 
 <details>
 <summary><strong>Repository structure</strong></summary>
@@ -163,6 +166,7 @@ Generated CSVs are written to [`results/manuscript_tables/`](results/manuscript_
 - [`basic_guidance_example.py`](examples/basic_guidance_example.py) — a toy frozen denoiser showing the numerical guidance interface.
 - [`repair_and_filter_example.py`](examples/repair_and_filter_example.py) — registry repair followed by train-fitted empirical filtering.
 - [`evaluate_release_example.py`](examples/evaluate_release_example.py) — validity, repair-burden, and release-yield metrics.
+- [`diagnostics_example.py`](examples/diagnostics_example.py) — conditional KL, the fixed ablation surface, utility/fidelity, and partition-overlap diagnostics.
 
 The examples use small synthetic frames only to demonstrate interfaces; they do not represent paper results.
 
@@ -218,12 +222,16 @@ See [Reproducibility](docs/REPRODUCIBILITY.md), [artifact checksums](docs/ARTIFA
 - The density-ratio membership audit is motivated by DOMIAS; it is not presented as an exact implementation of the original DOMIAS algorithm.
 - Hard-rule rejection sampling was cheaper for obtaining hard-valid rows in the evaluated matched comparison.
 - The direct clean-state comparator and matched projection are study-specific baselines, not full reproductions of HARPOON or a published projected-diffusion system.
+- The direct-gradient comparator is independently tuned with the supplied validation score; it is an adapter baseline, not a claim of reproducing a complete external HARPOON implementation.
+- Class-conditional fidelity and classifier utility are descriptive diagnostics. They do not establish utility superiority, equivalence, or universal fidelity.
+- The optional Constraint Layer interface accepts a caller-supplied operator. The external implementation and its training procedure are not vendored in this release.
+- Partition overlap is reported from supplied membership metadata and is descriptive; overlapping partitions are not independent population samples.
 
 ## Citation
 
-The manuscript is under revision. No DOI or publication metadata is asserted. Citation metadata is available in [`CITATION.cff`](CITATION.cff).
+No DOI or publication metadata is asserted. Citation metadata is available in [`CITATION.cff`](CITATION.cff).
 
-> M.M. Golam Hafiz, Safia Akter Simi, Md. Rakibul Islam, and Muhammad Firoz Mridha. *DiffBiz-Guard: Inference-Time Numerical Business-Rule Guidance for Auditable Synthetic Tabular Data Release.* Manuscript under revision.
+> M.M. Golam Hafiz, Safia Akter Simi, Md. Rakibul Islam, and Muhammad Firoz Mridha. *DiffBiz-Guard: Inference-Time Numerical Business-Rule Guidance for Auditable Synthetic Tabular Data Release.*
 
 ## License, Data Terms, and Attribution
 
